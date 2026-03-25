@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>学费陷阱——应届生求职深度体验</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ================= 核心视觉系统 ================= */
+:root {
+  --bg-black: #050505;
+  --bg-chat: #ededed;
+  --alert-red: #E63946;
+  --dark-red: #1a0505;
+  --wechat-green: #95ec69;
+  --warn-yellow: #FFD166;
+  --font-title: 'Noto Serif SC', serif;
+  --font-body: 'Noto Sans SC', sans-serif;
+  --font-num: 'Space Mono', monospace;
+  --ai-purple: #8B5CF6;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background: var(--bg-black); color: #FFF; font-family: var(--font-body); overflow-x: hidden; transition: background-color 1s ease, color 1s ease; -webkit-font-smoothing: antialiased;}
+body.locked { overflow: hidden; height: 100vh; }
+
+/* 基础过渡动画 */
+.section { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; pointer-events: none; transition: opacity 0.6s ease; z-index: 10; }
+.section.active { opacity: 1; pointer-events: all; }
+
+/* ================= 互动剧场 (引言升级) ================= */
+#s-hook { 
+  background: radial-gradient(circle at center, #2a0000 0%, #050505 100%);
+  position: relative; overflow: hidden;
+}
+.grid-overlay {
+  position: absolute; inset: 0;
+  background-image: 
+    linear-gradient(rgba(230, 57, 70, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(230, 57, 70, 0.05) 1px, transparent 1px);
+  background-size: 30px 30px;
+  pointer-events: none; z-index: 0;
+}
+.hook-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center;}
+.hook-label { font-family: var(--font-num); font-size: 14px; color: var(--alert-red); border: 1px solid var(--alert-red); padding: 5px 15px; margin-bottom: 30px; letter-spacing: 2px; animation: pulseBorder 2s infinite;}
+.s1-text { font-family: var(--font-title); font-size: clamp(24px, 7vw, 42px); line-height: 1.8; font-weight: 900; text-align: center; margin-bottom: 60px; text-shadow: 0 4px 20px rgba(0,0,0,0.8);}
+.s1-text span { 
+  color: var(--alert-red); font-size: 1.3em; font-family: var(--font-num); 
+  display: inline-block; position: relative; text-shadow: 0 0 20px rgba(230,57,70,0.8);
+  animation: textGlitch 3s infinite;
+}
+.btn-start { background: #FFF; color: #000; padding: 18px 50px; font-size: 18px; font-weight: 900; border-radius: 40px; border: none; cursor: pointer; transition: 0.2s; box-shadow: 0 0 30px rgba(255,255,255,0.2); position: relative; z-index: 1;}
+.btn-start:active { transform: scale(0.95); }
+
+@keyframes pulseBorder { 0%,100%{border-color: rgba(230,57,70,0.3);} 50%{border-color: rgba(230,57,70,1);} }
+@keyframes textGlitch {
+  0%, 90%, 100% { transform: translate(0); text-shadow: 0 0 20px rgba(230,57,70,0.8); }
+  92% { transform: translate(-2px, 2px); text-shadow: 2px 0 0 #0ff, -2px 0 0 #f00; }
+  94% { transform: translate(2px, -2px); text-shadow: -2px 0 0 #0ff, 2px 0 0 #f00; }
+  96% { transform: translate(0); text-shadow: 0 0 20px rgba(230,57,70,0.8); }
+}
+
+.s2-text { font-size: clamp(18px, 5vw, 24px); line-height: 2.2; color: #AAA; text-align: center; margin-bottom: 50px; }
+.s2-text strong { color: #FFF; font-size: 1.3em; }
+.msg-popup { opacity: 0; transform: translateY(20px); transition: 0.5s; background: #FFF; color: #333; padding: 15px 30px; border-radius: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.msg-popup img { width: 24px; height: 24px; }
+.msg-popup.show { opacity: 1; transform: translateY(0); }
+
+/* 聊天系统 */
+#s-chat { background: #000; align-items: center; justify-content: flex-start; padding-top: 5vh;}
+.chat-container { width: 100%; max-width: 420px; height: 85vh; background: var(--bg-chat); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.5); position: relative; transition: 0.5s; }
+.chat-header { background: #EFEFEF; color: #000; padding: 16px; text-align: center; font-weight: 900; border-bottom: 1px solid #DDD; font-size: 16px; z-index: 2; }
+.chat-header::before { content: 'BOSS'; background: #53CAC3; color: #FFF; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-right: 8px;}
+.chat-box { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; scroll-behavior: smooth; }
+.msg-row { display: flex; width: 100%; margin-bottom: 16px; opacity: 0; transform: translateY(10px); animation: msgIn 0.4s forwards; }
+.msg-row.left { justify-content: flex-start; }
+.msg-row.right { justify-content: flex-end; }
+.avatar { width: 40px; height: 40px; background: #FFF; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #53CAC3; font-size: 12px; flex-shrink: 0; }
+.bubble { max-width: 75%; padding: 12px 14px; border-radius: 8px; font-size: 15px; line-height: 1.5; color: #111; word-break: break-word; }
+.msg-row.left .bubble { background: #FFF; margin-left: 12px; position: relative; }
+.msg-row.left .bubble::before { content: ''; position: absolute; left: -6px; top: 12px; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-right: 6px solid #FFF; }
+.msg-row.right .bubble { background: var(--wechat-green); margin-right: 12px; position: relative; }
+.msg-row.right .bubble::before { content: ''; position: absolute; right: -6px; top: 12px; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 6px solid var(--wechat-green); }
+.time-tip { text-align: center; font-size: 12px; color: #999; margin: 10px 0 20px; }
+@keyframes msgIn { to { opacity: 1; transform: translateY(0); } }
+
+.typing-box { display: none; margin-bottom: 15px; align-items: center; margin-left: 52px; background: #FFF; padding: 10px 14px; border-radius: 8px; width: fit-content; }
+.dot { width: 5px; height: 5px; background: #CCC; border-radius: 50%; margin: 0 3px; animation: typeDot 1.4s infinite; }
+.dot:nth-child(2) { animation-delay: 0.2s; } .dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typeDot { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
+
+.opts-area { background: #F9F9F9; padding: 15px; border-top: 1px solid #DDD; display: flex; flex-direction: column; gap: 10px; transition: 0.3s; z-index: 2; }
+.opt-btn { background: #FFF; border: 1px solid #DDD; padding: 14px; border-radius: 8px; font-size: 15px; color: #333; font-weight: 700; cursor: pointer; transition: 0.2s; -webkit-tap-highlight-color: transparent;}
+.opt-btn:active { background: #E5E5E5; }
+
+/* 贷款高潮 (红警) */
+.chat-container.red-alert { background: linear-gradient(to bottom, var(--dark-red), #000); animation: redPulse 2s infinite; border: 1px solid var(--alert-red); box-shadow: 0 0 50px rgba(230,57,70,0.3); }
+.chat-container.red-alert .chat-header { background: #1a0000; color: var(--alert-red); border-bottom-color: var(--alert-red); }
+.chat-container.red-alert .opts-area { display: none; }
+@keyframes redPulse { 0%,100%{box-shadow: 0 0 30px rgba(230,57,70,0.2);} 50%{box-shadow: 0 0 80px rgba(230,57,70,0.6), inset 0 0 20px rgba(230,57,70,0.2);} }
+
+.loan-modal { position: absolute; bottom: 0; left: 0; width: 100%; background: #FFF; border-radius: 16px 16px 0 0; padding: 30px 20px; transform: translateY(100%); transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); z-index: 20; color: #000; text-align: center; }
+.loan-modal.show { transform: translateY(0); }
+.lm-amt { font-family: var(--font-num); font-size: 42px; font-weight: 900; color: var(--alert-red); margin: 10px 0; }
+.lm-details { background: #F5F5F5; border-radius: 8px; padding: 15px; margin-bottom: 25px; text-align: left; font-size: 14px; line-height: 2; }
+.lm-details span { float: right; font-weight: 900; font-family: var(--font-num); }
+.btn-confirm { background: var(--alert-red); color: #FFF; width: 100%; padding: 16px; border: none; border-radius: 8px; font-size: 18px; font-weight: 900; cursor: pointer; }
+
+/* 黑屏冲击动画 */
+.black-flash { position: fixed; inset: 0; z-index: 20000; display: none; background: #000; }
+.black-flash.active { display: block; animation: flashHit 0.4s forwards; }
+@keyframes flashHit { 0%{background:#FFF; opacity:1;} 50%{background:var(--alert-red);} 100%{background:#000; opacity:0;} }
+
+/* ================= 崩塌与反转 ================= */
+#s-slap { background: #000; flex-direction: column; text-align: center; padding: 20px; z-index: 100; transition: background 2s ease; }
+#s-slap.deep-red { background: #150000; }
+.slap-success { color: #50B450; font-size: 24px; font-weight: 900; opacity: 0; margin-bottom: 50px; transition: 0.3s; }
+.slap-success span { display: block; font-family: var(--font-num); font-size: 40px; margin-top: 10px; }
+.slap-line { font-family: var(--font-title); font-size: clamp(20px, 6vw, 30px); color: #FFF; font-weight: 900; opacity: 0; margin-bottom: 25px; transform: scale(1.05); transition: 0.3s; }
+.slap-core { font-family: var(--font-title); font-size: clamp(36px, 9vw, 54px); color: var(--alert-red); font-weight: 900; opacity: 0; margin-top: 50px; text-shadow: 0 0 20px rgba(230,57,70,0.5); transform: scale(1.2); transition: 0.5s; line-height: 1.4;}
+.slap-core span { font-size: 0.5em; color: #FFF; display: block; margin-bottom: 10px; }
+.scroll-hint { position: absolute; bottom: 40px; font-size: 12px; color: #666; letter-spacing: 2px; opacity: 0; animation: float 2s infinite; transition: 1s;}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(10px)} }
+
+/* ================= 下半部：滚动沉浸体验 ================= */
+#scroll-content { display: none; position: relative; z-index: 1; padding-top: 100vh; background: #050505;}
+.scroll-screen { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px 20px; text-align: center; }
+.fade-up { opacity: 0; transform: translateY(40px); transition: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+/* --- 屏8：交互地图 (替代原本的卡片轮播) --- */
+.map-layout { display: flex; gap: 20px; align-items: stretch; width: 100%; max-width: 1000px; margin: 0 auto; text-align: left;}
+.map-main { flex: 1; display: flex; flex-direction: column; gap: 20px; }
+.map-svg-wrap { background: #111; border: 1px solid #333; position: relative; border-radius: 8px; overflow: hidden; min-height: 400px; display: flex; justify-content: center; align-items: center;}
+#cmap { width: 100%; height: auto; display: block; }
+.map-sidebar { width: 280px; flex-shrink: 0; background: #111; border: 1px solid #333; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; }
+
+/* Timeline Controller */
+.tl-wrap { background: #111; border: 1px solid #333; border-radius: 8px; padding: 20px; }
+.tl-header { font-family: var(--font-num); font-size: 12px; color: var(--warn-yellow); letter-spacing: 1px; margin-bottom: 20px; }
+.tl-years { display: flex; justify-content: space-between; margin-bottom: 10px; position: relative; z-index: 2;}
+.tl-yr { font-family: var(--font-num); font-size: 13px; color: #666; cursor: pointer; flex: 1; text-align: center; transition: 0.2s; user-select: none; }
+.tl-yr.active { color: #FFF; font-weight: 700; transform: scale(1.2); }
+.tl-track { position: relative; height: 4px; background: #333; border-radius: 2px; margin: 10px 0; cursor: pointer; }
+.tl-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--alert-red); border-radius: 2px; pointer-events: none; transition: width 0.3s ease; }
+.tl-thumb { position: absolute; top: 50%; width: 16px; height: 16px; background: #FFF; border: 2px solid var(--alert-red); border-radius: 50%; transform: translate(-50%, -50%); cursor: grab; transition: left 0.3s ease; box-shadow: 0 0 10px rgba(230,57,70,0.5); }
+
+/* Sidebar List */
+.sb-year { font-family: var(--font-num); font-size: 48px; font-weight: 900; color: var(--alert-red); line-height: 1; margin-bottom: 5px;}
+.sb-sub { font-size: 12px; color: #888; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #333;}
+.sb-list { display: flex; flex-direction: column; gap: 10px; flex: 1; overflow-y: auto;}
+.sb-item { background: #1a1a1a; padding: 12px; border-radius: 6px; border-left: 3px solid var(--alert-red); cursor: pointer; transition: 0.2s;}
+.sb-item:hover { background: #222; transform: translateX(5px);}
+.sb-city { font-family: var(--font-title); font-size: 15px; font-weight: 900; color: #FFF; margin-bottom: 4px;}
+.sb-amt { font-family: var(--font-num); font-size: 14px; color: var(--alert-red); font-weight: 700; }
+.sb-empty { font-size: 13px; color: #666; line-height: 1.6; text-align: center; padding: 20px 0;}
+
+/* Map Pins & Popup */
+.mpin { cursor: pointer; opacity: 0; pointer-events: none; transition: 0.4s ease; }
+.mpin.show { opacity: 1; pointer-events: all; }
+.mpin circle.pulse { animation: mpulse 2s ease infinite; }
+@keyframes mpulse { 0%,100%{r:12;opacity:0.2;fill:var(--alert-red)} 50%{r:20;opacity:0.05;fill:var(--alert-red)} }
+.mpin circle.dot { fill: var(--alert-red); }
+.mpin text { fill: #FFF; font-size: 10px; font-weight: 700; text-anchor: middle; transform: translateY(-15px); pointer-events: none; text-shadow: 0 2px 4px #000;}
+
+.mpopup { position: absolute; z-index: 20; background: rgba(15,15,15,0.95); border: 1px solid #333; border-top: 3px solid var(--alert-red); padding: 20px; width: 260px; display: none; box-shadow: 0 10px 30px rgba(0,0,0,0.8); pointer-events: all; border-radius: 6px;}
+.mpopup.show { display: block; animation: fadeIn 0.3s ease; }
+.mpopup-close { position: absolute; top: 10px; right: 15px; background: none; border: none; color: #888; font-size: 20px; cursor: pointer; }
+.mpopup-tag { font-family: var(--font-num); font-size: 10px; color: var(--warn-yellow); margin-bottom: 8px; letter-spacing: 1px;}
+.mpopup-name { font-family: var(--font-title); font-size: 18px; font-weight: 900; color: #FFF; margin-bottom: 5px; }
+.mpopup-amt { font-family: var(--font-num); font-size: 16px; font-weight: 900; color: var(--alert-red); margin-bottom: 12px; }
+.mpopup-body { font-size: 13px; line-height: 1.6; color: #CCC; border-top: 1px solid #333; padding-top: 12px; }
+
+@media(max-width: 768px) {
+  .map-layout { flex-direction: column; }
+  .map-sidebar { width: 100%; flex: auto;}
+  .map-svg-wrap { min-height: 300px; }
+}
+
+/* --- 屏9：3D 防骗卡片 (Flip Cards) --- */
+.soul-hit-huge { font-family: var(--font-title); font-size: clamp(36px, 10vw, 64px); font-weight: 900; line-height: 1.4; color: #FFF; text-shadow: 0 0 30px rgba(230,57,70,0.8); margin-bottom: 20px; max-width: 900px;}
+.soul-sub { font-size: 18px; color: #AAA; letter-spacing: 1px; margin-bottom: 80px;}
+
+.flip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 100%; max-width: 1000px; margin: 0 auto;}
+.flip-card { background: transparent; height: 180px; perspective: 1000px; cursor: pointer; -webkit-tap-highlight-color: transparent;}
+.flip-card-inner { position: relative; width: 100%; height: 100%; text-align: left; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+.flip-card:hover .flip-card-inner, .flip-card.active .flip-card-inner { transform: rotateY(180deg); }
+.flip-front, .flip-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 12px; padding: 25px; display: flex; flex-direction: column; justify-content: center; }
+.flip-front { background: #111; border: 1px solid #333; border-top: 4px solid var(--warn-yellow); }
+.flip-back { background: var(--dark-red); border: 1px solid var(--alert-red); color: #FFF; transform: rotateY(180deg); }
+.fc-icon { font-size: 32px; margin-bottom: 10px; line-height: 1;}
+.fc-title { font-size: 18px; font-weight: 900; color: #FFF; margin-bottom: 8px;}
+.fc-desc { font-size: 13px; color: #AAA; line-height: 1.6;}
+.fb-tag { font-family: var(--font-num); font-size: 12px; color: var(--warn-yellow); margin-bottom: 10px; font-weight: 700;}
+.fb-text { font-size: 14px; line-height: 1.6; color: #EEE;}
+
+/* --- 屏10：折叠维权指南 (Accordion) --- */
+.action-title { font-family: var(--font-title); font-size: clamp(26px, 7vw, 36px); font-weight: 900; color: var(--warn-yellow); margin-bottom: 40px; text-align: center;}
+.accordion-box { width: 100%; max-width: 700px; margin: 0 auto 50px; display: flex; flex-direction: column; gap: 15px;}
+.acc-item { background: rgba(0, 20, 40, 0.6); border: 1px solid rgba(0, 100, 255, 0.3); border-left: 4px solid #4D9DE0; border-radius: 8px; overflow: hidden; transition: 0.3s;}
+.acc-header { padding: 18px 20px; display: flex; align-items: center; gap: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent;}
+.acc-header:hover { background: rgba(0, 40, 80, 0.5); }
+.acc-icon { font-size: 24px; }
+.acc-title { font-size: 18px; font-weight: 900; color: #E0E7FF; flex: 1; text-align: left;}
+.acc-arrow { font-size: 14px; color: #4D9DE0; transition: 0.3s; }
+.acc-item.open .acc-arrow { transform: rotate(180deg); }
+.acc-body { max-height: 0; opacity: 0; transition: all 0.4s ease; background: rgba(0,0,0,0.5); text-align: left;}
+.acc-item.open .acc-body { max-height: 200px; opacity: 1; padding: 20px; border-top: 1px solid rgba(0, 100, 255, 0.2);}
+.acc-desc { font-size: 14px; color: #8C9BAB; line-height: 1.6; margin-bottom: 15px;}
+.acc-btn { background: #4D9DE0; color: #FFF; border: none; padding: 10px 20px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;}
+.acc-btn:active { transform: scale(0.95); background: #357ABD;}
+
+/* AI Scanner UI */
+.ai-scanner-box { width: 100%; max-width: 700px; background: rgba(20, 10, 40, 0.8); border: 1px solid rgba(139, 92, 246, 0.4); border-top: 4px solid var(--ai-purple); border-radius: 12px; padding: 30px 20px; margin-bottom: 80px; text-align: left; box-shadow: 0 10px 30px rgba(139, 92, 246, 0.15);}
+.ai-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px;}
+.ai-header h3 { font-family: var(--font-title); font-size: 24px; font-weight: 900; color: #E9D5FF; }
+.ai-textarea { width: 100%; height: 100px; background: #0A0515; border: 1px solid #4C1D95; border-radius: 8px; padding: 15px; color: #FFF; font-family: var(--font-body); font-size: 14px; resize: none; margin-bottom: 15px; }
+.ai-btn { background: var(--ai-purple); color: #FFF; width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: 900; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px;}
+.ai-result { display: none; margin-top: 20px; padding: 20px; background: #000; border-radius: 8px; border: 1px dashed #4C1D95; }
+.ai-result.show { display: block; animation: fadeIn 0.5s forwards; }
+
+.final-ending { font-family: var(--font-title); font-size: clamp(28px, 8vw, 48px); font-weight: 900; color: var(--warn-yellow); line-height: 1.6; text-align: center; margin-bottom: 40px;}
+.red-underline { display: inline-block; color: #FFF; box-shadow: inset 0 -18px 0 rgba(230,57,70,0.8); padding: 0 5px;}
+.btn-outline { background: transparent; color: #FFF; border: 1px solid #555; padding: 16px 40px; border-radius: 40px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s;}
+.btn-outline:hover { border-color: #FFF; background: #111; }
+
+.copy-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #50B450; color: #FFF; font-size: 14px; padding: 10px 20px; border-radius: 20px; font-weight: 700; z-index: 9999; animation: fadeInOut 2s forwards;}
+@keyframes fadeInOut { 0%{opacity:0; transform:translate(-50%, -20px);} 15%{opacity:1; transform:translate(-50%, 0);} 80%{opacity:1;} 100%{opacity:0;} }
+@keyframes fadeIn { to { opacity: 1; } }
+</style>
+</head>
+<body class="locked">
+
+<!-- ================= 🔊 音效引擎 ================= -->
+<script>
+let actx;
+function initAudio() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(AudioCtx && !actx) actx = new AudioCtx();
+    if(actx && actx.state === 'suspended') actx.resume();
+  } catch (e) { console.warn("Audio disabled", e); }
+}
+function playClick() {
+  try {
+    if(!actx) return;
+    const o = actx.createOscillator(); const g = actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    o.type = 'sine'; o.frequency.setValueAtTime(800, actx.currentTime); o.frequency.exponentialRampToValueAtTime(100, actx.currentTime + 0.1);
+    g.gain.setValueAtTime(0.5, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, actx.currentTime + 0.1);
+    o.start(); o.stop(actx.currentTime + 0.1);
+  } catch(e) {}
+}
+function playSuccess() {
+  try {
+    if(!actx) return;
+    const o1 = actx.createOscillator(); const g1 = actx.createGain();
+    o1.connect(g1); g1.connect(actx.destination);
+    o1.type = 'sine'; o1.frequency.setValueAtTime(523.25, actx.currentTime);
+    g1.gain.setValueAtTime(0, actx.currentTime); g1.gain.linearRampToValueAtTime(0.3, actx.currentTime + 0.05); g1.gain.exponentialRampToValueAtTime(0.01, actx.currentTime + 0.5);
+    o1.start(); o1.stop(actx.currentTime + 0.5);
+    setTimeout(() => {
+      try {
+        if(!actx) return;
+        const o2 = actx.createOscillator(); const g2 = actx.createGain(); o2.connect(g2); g2.connect(actx.destination);
+        o2.type = 'sine'; o2.frequency.setValueAtTime(659.25, actx.currentTime);
+        g2.gain.setValueAtTime(0, actx.currentTime); g2.gain.linearRampToValueAtTime(0.3, actx.currentTime + 0.05); g2.gain.exponentialRampToValueAtTime(0.01, actx.currentTime + 0.4);
+        o2.start(); o2.stop(actx.currentTime + 0.4);
+      } catch (e) {}
+    }, 150);
+  } catch(e) {}
+}
+function playBoom() {
+  try {
+    if(!actx) return;
+    const o = actx.createOscillator(); const g = actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    o.type = 'sine'; o.frequency.setValueAtTime(120, actx.currentTime); o.frequency.exponentialRampToValueAtTime(20, actx.currentTime + 1.5);
+    g.gain.setValueAtTime(1, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, actx.currentTime + 1.5);
+    o.start(); o.stop(actx.currentTime + 1.5);
+  } catch(e) {}
+}
+function playSound(id) {
+  if (id === 'clickSound') playClick();
+  else if (id === 'msgSound') playSuccess();
+  else if (id === 'boomSound') playBoom();
+}
+function getTime() {
+  let d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ":" + String(d.getMinutes()).padStart(2,'0');
+}
+</script>
+
+<!-- ================= 🎬 互动剧场 (0-3屏) ================= -->
+<div id="s-hook" class="section active">
+  <div class="grid-overlay"></div>
+  <div class="hook-content">
+    <div class="hook-label">SYSTEM WARNING // 求职骗局模拟</div>
+    <div class="s1-text">6分钟 你可以获得一份工作<br>也可以 背上一笔 <span>19800</span> 元的贷款</div>
+    <button class="btn-start" onclick="startJourney()">开始找工作</button>
+  </div>
+</div>
+
+<div id="s-identity" class="section">
+  <div class="s2-text">你是<strong>2025届</strong>毕业生<br>投了<strong>37份</strong>简历 没有一份回复<br><br>突然——</div>
+  <div class="msg-popup" id="new-msg" onclick="enterChat()">
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2353CAC3'><path d='M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z'/></svg>" alt="msg">
+    收到1条新回复
+  </div>
+</div>
+
+<div id="s-chat" class="section">
+  <div class="chat-container" id="chat-ui">
+    <div class="chat-header">HR（某互联网科技公司）</div>
+    <div class="chat-box" id="chat-box">
+      <div class="typing-box" id="typing-box"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+    <div class="chat-opts" id="chat-opts"></div>
+    
+    <div class="loan-modal" id="loan-modal">
+      <div style="font-size:18px; font-weight:900; margin-bottom:15px;">教育分期协议确认</div>
+      <div class="lm-amt">¥ 19,800.00</div>
+      <div style="font-size:12px; color:#999; margin-bottom:20px;">资金将直接划拨至企业对公账户</div>
+      <div class="lm-details">
+        分期期数 <span>24期</span><br>
+        预计月供 <span>¥ 825.00</span><br>
+        还款方式 <span>入职后工资抵扣</span>
+      </div>
+      <button class="btn-danger" onclick="triggerBlackout()">确认申请</button>
+    </div>
+  </div>
+</div>
+
+<!-- 闪屏特效 -->
+<div class="black-flash" id="black-flash"></div>
+
+<!-- ================= ⚪ 现实与收尾 ================= -->
+<div id="s3" class="section" style="background:#000; z-index:200;">
+  <div id="reveal"></div>
+  <div class="scroll-down" id="scroll-hint">▼ 滑动查看现实代价</div>
+</div>
+
+<div id="scroll-content">
+  
+  <!-- 屏8：交互地图 (替代原本的卡片) -->
+  <div style="padding: 10vh 0; background: #0A0A0A;">
+    <div class="scroll-screen" style="padding:0; min-height: auto;">
+      <h2 style="font-family:var(--font-title); font-size:clamp(26px, 7vw, 36px); font-weight:900; text-align:center; margin-bottom:40px; color:#FFF;" class="fade-up">他们点下确认后，发生了什么？</h2>
+      
+      <div class="map-layout fade-up">
+        <!-- 左侧地图与时间轴 -->
+        <div class="map-main">
+          <div class="tl-wrap">
+            <div class="tl-header">// 拖动时间轴，追踪骗局蔓延轨迹</div>
+            <div class="tl-years" id="tl-years"></div>
+            <div class="tl-track" id="tl-track">
+              <div class="tl-fill" id="tl-fill"></div>
+              <div class="tl-thumb" id="tl-thumb"></div>
+            </div>
+          </div>
+          <div class="map-svg-wrap">
+            <svg id="cmap" viewBox="0 0 680 520">
+              <path class="map-bg" d="M138,62 L166,46 L212,42 L256,38 L306,34 L346,36 L390,41 L428,47 L464,56 L492,70 L510,89 L518,110 L522,136 L527,163 L533,190 L538,215 L542,238 L546,257 L539,278 L524,294 L506,308 L488,320 L471,330 L454,337 L437,331 L420,322 L404,314 L388,308 L370,304 L352,300 L333,297 L314,302 L295,309 L276,315 L258,318 L241,312 L226,301 L215,288 L208,271 L203,252 L199,230 L196,208 L194,184 L193,160 L192,136 L190,112 L136,90 Z" />
+              <path class="map-bg" d="M428,47 L464,36 L496,32 L522,39 L540,54 L552,74 L555,97 L548,118 L532,131 L516,136 L500,128 L486,113 L474,97 L460,78 Z" />
+              <path class="map-bg" d="M112,102 L93,112 L75,125 L60,142 L51,160 L53,180 L60,196 L71,208 L86,215 L102,217 L113,210 L122,197 L130,181 L133,163 L135,144 L133,123 Z" />
+              <path class="map-bg" d="M113,210 L102,217 L91,227 L82,239 L77,252 L79,265 L88,274 L101,278 L113,272 L124,261 L131,248 L135,233 L133,218 Z" />
+              <g id="map-pins-container"></g>
+            </svg>
+            <div class="mpopup" id="mpopup">
+              <button class="mpopup-close" onclick="closeMP()">×</button>
+              <div class="mpopup-tag" id="mp-tag"></div>
+              <div class="mpopup-name" id="mp-name"></div>
+              <div class="mpopup-amt" id="mp-amt"></div>
+              <div class="mpopup-body" id="mp-body"></div>
+            </div>
+          </div>
+        </div>
+        <!-- 右侧边栏 -->
+        <div class="map-sidebar">
+          <div class="sb-year" id="sb-year">2025</div>
+          <div class="sb-sub" id="sb-count">当前显示年份</div>
+          <div class="sb-list" id="sb-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 防线与终极拷问 (黑金底) -->
+  <div style="background:#050505; padding: 10vh 0;">
+    <div class="scroll-screen" style="background: linear-gradient(to bottom, #1a0505, #1c1500); min-height: auto; margin-bottom: 100px;">
+      <div class="soul-hit-huge fade-up" style="text-align:center;">
+        如果刚刚那一刻<br>有人提醒你多等 <span>10秒</span><br>你还会点“确认”吗？
+      </div>
+      <div class="soul-sub fade-up" style="text-align:center;">大多数受害者，只差一个“等等再说”。</div>
+      
+      <div class="firewall-intro fade-up" style="text-align:center; margin-top:40px;">现在，有人提醒你了——<br>下面这5条，是真实高发套路的“防火墙”。</div>
+      
+      <!-- 3D Flip Cards for Defense -->
+      <div class="flip-grid fade-up" style="padding: 20px;">
+        
+        <div class="flip-card" onclick="this.classList.toggle('active'); playSound('clickSound')">
+          <div class="flip-card-inner">
+            <div class="flip-front">
+              <div class="fc-icon">🚫</div>
+              <div class="fc-title">先交钱 = 陷阱</div>
+              <div class="fc-desc">任何“入职前付费”“先学后付”都是雷区。正规公司不会让你自己掏培训费。</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-tag">REAL CASE // 济南 刘磊</div>
+              <div class="fb-text">被要求交钱培训后，不仅未安排工作，要求退费反而被索要高额违约金。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('active'); playSound('clickSound')">
+          <div class="flip-card-inner">
+            <div class="flip-front">
+              <div class="fc-icon">🔍</div>
+              <div class="fc-title">高薪 + 零基础 = 诱饵</div>
+              <div class="fc-desc">“零经验月入8k”多半是焦虑营销。先查企信公示系统看有无异常。</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-tag">REAL CASE // 成都 集体案件</div>
+              <div class="fb-text">14名大学生轻信“零基础包接单”广告，最终被骗背上高达92万的贷款。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('active'); playSound('clickSound')">
+          <div class="flip-card-inner">
+            <div class="flip-front">
+              <div class="fc-icon">🔗</div>
+              <div class="fc-title">招聘方推机构 = 利益链</div>
+              <div class="fc-desc">面试被“推荐”指定机构？立刻警惕“招转培”闭环套路。</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-tag">REAL CASE // 广东 小吴</div>
+              <div class="fb-text">应聘游戏测试被转介去培训，贷款2.8万，培训没结束机构已跑路。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('active'); playSound('clickSound')">
+          <div class="flip-card-inner">
+            <div class="flip-front">
+              <div class="fc-icon">📱</div>
+              <div class="fc-title">指导办贷款 = 最高危</div>
+              <div class="fc-desc">HR手把手教你改信息？当场停！贷款本质是把钱直接给机构。</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-tag">REAL CASE // 山西 小文</div>
+              <div class="fb-text">在HR手把手“指导”下，仅用6分钟就在App上办理了高息网贷。</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card" onclick="this.classList.toggle('active'); playSound('clickSound')">
+          <div class="flip-card-inner">
+            <div class="flip-front" style="border-top-color: #50B450;">
+              <div class="fc-icon">⏳</div>
+              <div class="fc-title">催当天决定 = 操控时间</div>
+              <div class="fc-desc">回家商量，隔夜再回，脱离高压环境骗局自破。</div>
+            </div>
+            <div class="flip-back">
+              <div class="fb-tag">REAL CASE // 青岛 李岩</div>
+              <div class="fb-text">在当天的紧张氛围下不仅签了合同，还被逼录下了“自愿参与”视频封死退路。</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- AI 工具 & 折叠行动指南 -->
+    <div class="scroll-screen" style="background: linear-gradient(to bottom, #1c1500, #001020, #050505); min-height: auto;">
+      
+      <!-- ✨ AI Scanner -->
+      <div class="ai-scanner-box fade-up">
+        <div class="ai-header"><span>✨</span><h3>AI Offer 避坑扫描仪</h3></div>
+        <p style="color:#A78BFA; font-size:14px; margin-bottom:20px;">收到了可疑的入职通知或培训协议？粘贴在下方，由 Gemini AI 为你一眼看穿是否藏有“培训贷”猫腻。</p>
+        <textarea id="ai-input" class="ai-textarea" placeholder="例如：恭喜通过面试，您需参加内部培训，培训费19800元，可通过教育分期支付，入职后从工资抵扣..."></textarea>
+        <button id="ai-btn" class="ai-btn" onclick="scanOffer()">✨ 一键智能扫描</button>
+        <div id="ai-result" class="ai-result">
+          <div id="ai-risk" style="display:inline-block; padding:4px 10px; border-radius:4px; font-weight:900; margin-bottom:15px;"></div>
+          <div id="ai-analysis" style="font-size:14px; color:#DDD; line-height:1.7;"></div>
+        </div>
+      </div>
+
+      <h2 class="action-title fade-up">被骗了？用这些渠道止损</h2>
+      
+      <!-- 折叠手风琴 Accordion -->
+      <div class="accordion-box fade-up">
+        
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <div class="acc-icon">📞</div><div class="acc-title">12333（人社局热线）</div><div class="acc-arrow">▼</div>
+          </div>
+          <div class="acc-body">
+            <div class="acc-desc">首选！投诉“招转培”“虚假就业承诺”，可要求机构退费或调解。很多地方已处理类似案件。</div>
+            <button class="acc-btn" onclick="copyText('12333')">一键拨打 / 复制</button>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <div class="acc-icon">🏛️</div><div class="acc-title">当地人社局 / 市场监管局</div><div class="acc-arrow">▼</div>
+          </div>
+          <div class="acc-body">
+            <div class="acc-desc">举报无资质培训与虚假宣传，人社局可责令退款，市监可查经营异常。</div>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <div class="acc-icon">🛍️</div><div class="acc-title">消费者协会（12315）</div><div class="acc-arrow">▼</div>
+          </div>
+          <div class="acc-body">
+            <div class="acc-desc">针对“诱导消费贷”“退费难”，中消协/省消委会已多次发警示，可组织集体投诉。</div>
+            <button class="acc-btn" onclick="copyText('12315')">一键拨打 / 复制</button>
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            <div class="acc-icon">🚨</div><div class="acc-title">公安机关（110或网安）</div><div class="acc-arrow">▼</div>
+          </div>
+          <div class="acc-body">
+            <div class="acc-desc">若涉嫌诈骗（机构跑路、虚构岗位）、高利贷，可直接报案。部分案件已立案。</div>
+            <button class="acc-btn" style="background:#E63946;" onclick="copyText('110')">紧急报警 (110)</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="fade-up" style="font-size:12px; color:#666; max-width:600px; margin-bottom:80px; line-height:1.6;">小提示：保留所有聊天、合同、转账、视频证据；优先多渠道并行，金额大尽快报警。</div>
+
+      <div class="final-ending fade-up">
+        他们卖的从来不是培训，<br>
+        <span class="red-underline">而是你对未来的焦虑。</span>
+      </div>
+
+      <div class="fade-up" style="margin-top: 40px; margin-bottom: 80px;">
+        <button class="btn-outline" onclick="location.reload()">🔄 重新体验</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 💻 交互逻辑 ================= -->
+<script>
+const apiKey = ""; 
+
+function copyText(text) {
+  playSound('clickSound');
+  const toast = document.createElement('div');
+  toast.className = 'copy-toast';
+  toast.innerText = '已记录：' + text;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2000);
+}
+
+function nextScreen(id) {
+  initAudio(); 
+  playClick();
+  const activeSec = document.querySelector('.section.active');
+  if (activeSec) activeSec.classList.remove('active');
+  const nextSec = document.getElementById(id);
+  if (nextSec) nextSec.classList.add('active');
+}
+
+/* --- 手风琴交互 --- */
+function toggleAcc(header) {
+  playSound('clickSound');
+  const item = header.parentElement;
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.acc-item').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+/* --- 微信聊天引擎 --- */
+const chatScript = [
+  { hr: "你好，我们在BOSS直聘看到你的简历，觉得你很适合“新媒体运营”岗位。", opts: ["好的，我有兴趣", "忽略"] },
+  { hr: "我看了下，你基础不错，但我们这边岗位实战要求比较高...", opts: ["那我还能入职吗？", "算了我再看看"] },
+  { hr: "其实你就差一点点，很可惜。", opts: ["那怎么办？", "那我不合适吧"] },
+  { hr: "我们有岗前带薪实训，很多同学都是这样入职的。培训后直接上岗，保底月薪6000+。", opts: ["需要多少钱？", "靠谱吗？"] },
+  { hr: "前期不用交钱，走个教育分期就可以。等入职了每个月还几百块，直接从工资里抵扣，等于免费学技术。<br><br>你确认一下账单信息。", triggerLoan: true }
+];
+
+let chatStep = 0;
+const chatBox = document.getElementById('chat-box');
+const typingBox = document.getElementById('typing-box');
+const optsArea = document.getElementById('chat-opts');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function startJourney() {
+  nextScreen('s-identity');
+  setTimeout(() => {
+    playSound('msgSound');
+    document.getElementById('new-msg').classList.add('show');
+  }, 1500);
+}
+
+async function enterChat() {
+  playClick();
+  nextScreen('s-chat');
+  await sleep(600);
+  addTime(getTime());
+  runChatSequence(chatStep);
+}
+
+function addTime(text) {
+  let div = document.createElement("div"); div.className = "time-tip"; div.innerText = text;
+  chatBox.insertBefore(div, typingBox);
+}
+
+function runChatSequence(idx) {
+  const step = chatScript[idx];
+  optsArea.innerHTML = '';
+  typingBox.style.display = 'flex';
+  chatBox.scrollTop = chatBox.scrollHeight;
+  let typingSpeed = 1000 - (idx * 150);
+  
+  setTimeout(() => {
+    typingBox.style.display = 'none';
+    playSound('msgSound');
+    
+    let div = document.createElement('div'); div.className = 'msg-row left';
+    div.innerHTML = `<div class="avatar">HR</div><div class="bubble">${step.hr}</div>`;
+    chatBox.insertBefore(div, typingBox);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    if (step.triggerLoan) {
+      setTimeout(() => {
+        document.getElementById('chat-ui').classList.add('red-alert');
+        document.getElementById('loan-modal').classList.add('show');
+      }, 800);
+    } else {
+      setTimeout(() => {
+        optsArea.innerHTML = step.opts.map((o, i) => `<button class="opt-btn" onclick="selectOpt(${i})">${o}</button>`).join('');
+      }, 400);
+    }
+  }, typingSpeed);
+}
+
+function selectOpt(idx) {
+  playSound('clickSound');
+  const choiceText = chatScript[chatStep].opts[idx];
+  if (idx === 1) {
+    alert("理智的选择！你虽然错过了一个机会，但也逃过了一劫。请选择【A】继续体验完整骗局流程。");
+    return;
+  }
+  
+  optsArea.innerHTML = '';
+  let div = document.createElement('div'); div.className = 'msg-row right';
+  div.innerHTML = `<div class="bubble">${choiceText}</div>`;
+  chatBox.insertBefore(div, typingBox);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  chatStep++;
+  setTimeout(() => runChatSequence(chatStep), 400);
+}
+
+/* --- 核心：反转崩塌 --- */
+function triggerBlackout() {
+  playSound('boomSound');
+  const activeSec = document.querySelector('.section.active');
+  if (activeSec) activeSec.classList.remove('active');
+
+  const flash = document.getElementById('black-flash');
+  if (flash) flash.classList.add('active');
+
+  setTimeout(() => {
+    const s3 = document.getElementById('s3');
+    if (s3) s3.classList.add('active');
+    revealSequence();
+  }, 400);
+}
+
+function revealSequence() {
+  const texts = [
+    "✅ 申请成功",
+    "你没有入职",
+    "培训还未开始",
+    "第一期还款将在 30 天后开始",
+    "你需要每月偿还 825 元"
+  ];
+  
+  let i = 0;
+  let el = document.getElementById("reveal");
+  
+  function showNext() {
+    if (i < texts.length) {
+      playSound('boomSound');
+      let p = document.createElement('p');
+      p.innerText = texts[i];
+      if(i === 0) p.style.color = "#50B450";
+      el.appendChild(p);
+      i++;
+      setTimeout(showNext, 1200); 
+    } else {
+      setTimeout(() => {
+        playSound('boomSound');
+        let final = document.createElement('p');
+        final.className = 'final-hit';
+        final.innerHTML = "<span>你不是找到了工作<br>你只是</span>成为了“目标用户”";
+        el.appendChild(final);
+        
+        setTimeout(() => {
+          document.getElementById('scroll-hint').style.opacity = '1';
+          document.getElementById('scroll-content').style.display = 'block';
+          document.body.classList.remove('locked');
+          initMap(); // 初始化地图
+        }, 1500);
+      }, 1000);
+    }
+  }
+  showNext();
+}
+
+/* --- 交互地图引擎 --- */
+const mapCases = [
+  { idx:0, year:2021, city:"山东·济南", name:"刘磊", amt:"¥23,800", tag:"山东·济南 · 2021", body:"应聘游戏建模师被诱导贷款，要求退款遭机构反索赔。", cx:443, cy:188 },
+  { idx:1, year:2023, city:"安徽·合肥", name:"周娜", amt:"每月331元", tag:"安徽·合肥 · 2023", body:"填写身份证号和银行卡后直接获批贷款，全程未告知是贷款。", cx:425, cy:248 },
+  { idx:2, year:2023, city:"广东·广州", name:"林茜", amt:"未披露总额", tag:"广东·广州 · 2023", body:"机构始终称为教育分期，贷款平台与机构存在合作关系。", cx:390, cy:365 },
+  { idx:3, year:2023, city:"江西", name:"张晓文", amt:"¥5,860", tag:"江西 · 2023", body:"参加线上课被诱导分期，要求退款被告知须缴高额违约金。", cx:418, cy:312 },
+  { idx:4, year:2025, city:"四川·成都", name:"14名大学生", amt:"92万元", tag:"四川·成都 · 2025", body:"被配音师速成广告诱导贷款，4家涉事公司均列入异常名录。", cx:226, cy:278 },
+  { idx:5, year:2025, city:"湖北", name:"小周", amt:"¥29,800", tag:"湖北 · 2025", body:"通过BOSS直聘应聘，贷款直接进入机构账户。", cx:368, cy:272 },
+  { idx:6, year:2025, city:"山东·青岛", name:"李岩/张丽", amt:"¥21,800", tag:"山东·青岛 · 2025", body:"被壳公司套路，录制自愿培训视频封堵退路。", cx:468, cy:200 },
+  { idx:7, year:2025, city:"陕西·西安", name:"王浩", amt:"¥23,800", tag:"陕西·西安 · 2025", body:"被要求绑定银行卡以便扣款，操作完才发现已直接被贷款划走。", cx:292, cy:210 }
+];
+const YEARS = [2021, 2022, 2023, 2024, 2025];
+let mapYearIdx = 4;
+let dragging = false;
+
+function initMap() {
+  const tlYearsEl = document.getElementById('tl-years');
+  tlYearsEl.innerHTML = '';
+  YEARS.forEach((y, i) => {
+    const d = document.createElement('div'); d.className = 'tl-yr'; d.innerText = y;
+    d.onclick = () => setYear(i);
+    tlYearsEl.appendChild(d);
+  });
+  
+  document.getElementById('map-pins-container').innerHTML = mapCases.map(c => `
+    <g class="mpin" id="pin${c.idx}" transform="translate(${c.cx}, ${c.cy})" onclick="showMP(${c.idx}, event)">
+      <circle cx="0" cy="0" r="16" class="pulse" fill="rgba(230,57,70,0.15)"/>
+      <circle cx="0" cy="0" r="6" class="dot" />
+      <text x="0" y="-12">${c.city.split('·')[1] || c.city}</text>
+    </g>
+  `).join('');
+
+  const track = document.getElementById('tl-track');
+  const thumb = document.getElementById('tl-thumb');
+  const getIdx = x => {
+    const rect = track.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (x - rect.left) / rect.width));
+    return Math.round(pct * (YEARS.length - 1));
+  };
+  const startDrag = e => { dragging = true; e.preventDefault(); };
+  const moveDrag = x => { if(dragging) setYear(getIdx(x)); };
+  const endDrag = () => { dragging = false; };
+  thumb.onmousedown = startDrag; thumb.ontouchstart = startDrag;
+  document.onmousemove = e => moveDrag(e.clientX); document.ontouchmove = e => moveDrag(e.touches[0].clientX);
+  document.onmouseup = endDrag; document.ontouchend = endDrag;
+  track.onclick = e => { if(!dragging) setYear(getIdx(e.clientX)); };
+
+  setYear(mapYearIdx);
+}
+
+function setYear(idx) {
+  playSound('clickSound');
+  mapYearIdx = idx;
+  const y = YEARS[idx];
+  const pct = (idx / (YEARS.length - 1)) * 100;
+  document.getElementById('tl-fill').style.width = pct + '%';
+  document.getElementById('tl-thumb').style.left = pct + '%';
+  document.querySelectorAll('.tl-yr').forEach((el, i) => el.classList.toggle('active', i === idx));
+  
+  document.getElementById('sb-year').textContent = y;
+  
+  const visible = mapCases.filter(c => c.year <= y);
+  const newThis = mapCases.filter(c => c.year === y);
+  document.getElementById('sb-count').textContent = `已曝光 ${visible.length} 城市（当年新增 ${newThis.length}）`;
+
+  mapCases.forEach(c => {
+    const pin = document.getElementById('pin' + c.idx);
+    if(pin) pin.classList.toggle('show', c.year <= y);
+  });
+
+  const listEl = document.getElementById('sb-list');
+  const toShow = newThis.length > 0 ? newThis : visible.slice(-3);
+  if (toShow.length === 0) {
+    listEl.innerHTML = `<div class="sb-empty">${y}年暂无公开新增案例。<br>大量受害者选择沉默，数据缺失本身即是问题所在。</div>`;
+  } else {
+    listEl.innerHTML = toShow.map(c => `
+      <div class="sb-item" onclick="showMP(${c.idx}, event)">
+        <div class="sb-city">${c.city}</div>
+        <div style="font-size:12px; color:#888; margin-bottom:5px;">${c.name}</div>
+        <div class="sb-amt">${c.amt}</div>
+      </div>
+    `).join('');
+  }
+  closeMP();
+}
+
+function showMP(idx, e) {
+  if (e) e.stopPropagation();
+  playSound('clickSound');
+  const c = mapCases.find(m => m.idx === idx);
+  const popup = document.getElementById('mpopup');
+  document.getElementById('mp-tag').textContent = c.tag;
+  document.getElementById('mp-name').textContent = c.name;
+  document.getElementById('mp-amt').textContent = c.amt;
+  document.getElementById('mp-body').textContent = c.body;
+  
+  const rect = document.querySelector('.map-svg-wrap').getBoundingClientRect();
+  const px = c.cx * (rect.width / 680), py = c.cy * (rect.width / 680);
+  
+  popup.style.display = 'block';
+  let left = px + 15, top = py - 20;
+  if (left + 260 > rect.width) left = px - 260 - 15;
+  if (left < 0) left = 10;
+  
+  popup.style.left = left + 'px'; popup.style.top = top + 'px';
+}
+function closeMP() { document.getElementById('mpopup').style.display = 'none'; }
+const mapSvgWrap = document.querySelector('.map-svg-wrap');
+if (mapSvgWrap) mapSvgWrap.addEventListener('click', e => { if (!e.target.closest('.mpin')) closeMP(); });
+
+/* --- 滚动监听动画 --- */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+window.addEventListener('scroll', () => {
+  if(window.scrollY > window.innerHeight * 0.5) {
+    document.getElementById('s3').style.opacity = '0';
+    document.getElementById('s3').style.pointerEvents = 'none';
+  } else {
+    document.getElementById('s3').style.opacity = '1';
+  }
+});
+
+/* ================= ✨ Gemini API Scanner ================= */
+async function scanOffer() {
+  const inputEl = document.getElementById('ai-input');
+  const btnEl = document.getElementById('ai-btn');
+  const resultBox = document.getElementById('ai-result');
+  const userText = inputEl.value.trim();
+
+  if (!userText) { alert("请先粘贴文字内容！"); return; }
+  btnEl.innerText = "扫描中...";
+  btnEl.disabled = true;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+  const payload = {
+    systemInstruction: { parts: [{text: "你是一个反诈专家。分析输入文本是否包含“培训贷”或“招转培”陷阱。返回JSON格式。"}] },
+    contents: [ { parts: [{ text: userText }] } ],
+    generationConfig: { responseMimeType: "application/json", responseSchema: { type: "OBJECT", properties: { riskLevel: { type: "STRING" }, analysis: { type: "STRING" } } } }
+  };
+
+  try {
+    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const result = await response.json();
+    const data = JSON.parse(result.candidates[0].content.parts[0].text);
+    
+    document.getElementById('ai-risk').innerText = data.riskLevel === "High" ? "🔴 极高风险" : "🟡 需谨慎";
+    document.getElementById('ai-risk').style.background = data.riskLevel === "High" ? "rgba(230,57,70,0.2)" : "rgba(255,209,102,0.2)";
+    document.getElementById('ai-risk').style.color = data.riskLevel === "High" ? "var(--alert-red)" : "var(--warn-yellow)";
+    document.getElementById('ai-analysis').innerText = data.analysis;
+    resultBox.classList.add('show');
+  } catch (error) {
+    alert("扫描失败，请稍后再试。");
+  } finally {
+    btnEl.innerText = "✨ 一键智能扫描";
+    btnEl.disabled = false;
+  }
+}
+</script>
+</body>
+</html>
